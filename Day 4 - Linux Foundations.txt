@@ -1,0 +1,725 @@
+Day 4 - Linux Foundations
+=========================
+You have logged into a Linux server. Now how do you communicate with Linux, run programs, manage services, install software, check logs, and troubleshoot problems?
+
+Module 1 - How Linux Understands Your Commands:
+-----------------------------------------------
+Before running commands, let us understand what actually happens.
+When we open Terminal, Linux waits for our instruction.
+
+Example:
+$
+This symbol is called the Shell Prompt.
+
+It means
+"I'm ready. Tell me what you want."
+
+Every command we type follows a simple pattern:
+Command + Option + Argument
+
+Example
+ls -l /home
+
+Break it down
+ls
+Command
+
+Meaning
+List files
+
+-l
+Option
+
+Meaning
+Show detailed information
+
+/home
+Argument
+
+Meaning
+Work inside the /home directory
+
+More Examples:
+--------------
+Example 1
+mkdir Projects
+
+Command
+mkdir
+
+Meaning
+Create Directory
+
+Argument
+Projects
+
+Name of directory.
+
+Example 2
+cp file1.txt backup.txt
+
+Command
+cp
+
+Meaning
+Copy
+
+Arguments
+Source Destination
+
+Example 3
+rm -r TestFolder
+
+Command
+rm
+
+Remove
+
+Option
+-r
+
+Recursive deletion
+
+Argument
+TestFolder
+Directory name
+
+ > Understanding Options
+Options change how a command behaves.
+
+Without option
+ls
+
+Output:
+file1
+file2
+file3
+
+With option
+ls -l
+
+Output:
+-rw-r--r--
+drwxr-xr-x
+
+Now Linux gives more information.
+
+Another example
+ls -a
+
+Shows hidden files.
+
+ > Combine options
+ls -la
+
+Meaning
+Show in detailed view along with hidden files
+Both together.
+
+ > Hands-on 1:
+--------------
+Create a practice directory.
+mkdir linux-practice
+
+Move into it.
+cd linux-practice
+
+Create two files.
+touch file1.txt file2.txt132
+
+Run
+ls
+
+Run
+ls -l
+
+Run
+ls -la
+
+Explain the difference after each command.
+
+Module 2 - Standard Input, Output and Error:
+--------------------------------------------
+Every Linux program communicates through three channels.
+
+These are called
+ . Standard Input (stdin)
+ . Standard Output (stdout)
+ . Standard Error (stderr)
+
+ > Standard Input:
+Standard Input is the place from where a program receives data.
+Normally,
+the keyboard is the standard input.
+
+Keyboard
+    │
+    ▼
+Standard Input
+    │
+    ▼
+Program
+
+Whenever you type something,
+the program receives it through Standard Input.
+
+ > Standard Output
+Now suppose the program successfully finishes its work.
+Where should it send the result?
+
+Answer:
+To Standard Output.
+
+Example
+date
+
+Output
+Thu Jul 2
+
+This is Standard Output.
+
+ > Standard Error
+Programs don't always succeed.
+Sometimes something goes wrong.
+
+Examples:
+- File not found
+- Permission denied
+- Directory doesn't exist
+- Command is incorrect
+Should these error messages mix with normal output?
+No.
+
+Linux sends them through a separate channel called Standard Error.
+
+Example
+cat test.txt
+
+If file doesn't exist
+
+Output
+No such file or directory
+
+This is Standard Error.
+
+ >>> Why Keep Errors Separate?
+Imagine a backup program.
+Suppose it successfully copies 5,000 files.
+It also encounters 3 permission errors.
+If success messages and error messages were mixed together, it would be difficult to identify failures.
+
+Linux keeps them separate so you can:
+- Save successful output to one place.
+- Save errors to another place.
+This becomes extremely useful in automation, scripts, and CI/CD pipelines.
+
+Module 3 - Redirection:
+-----------------------
+Normally output appears on screen.
+Sometimes we want to save it.
+Linux allows redirecting output.
+
+--------------------------------------------------------------------------------------------
+Single >
+
+Overwrite file.
+
+Example
+date > today.txt
+
+Now open
+cat today.txt
+
+Current date is stored.
+
+-------------------------------------------------------------------------------------------
+Double >>
+
+Append.
+
+Example
+echo Hello >> today.txt
+
+Open again.
+cat today.txt
+
+Both lines appear.
+
+-------------------------------------------------------------------------------------------
+Redirect errors
+ls wrongfolder 2> errors.txt
+
+Nothing appears.
+
+Instead
+cat errors.txt
+
+Shows the error.
+
+-------------------------------------------------------------------------------------------
+Hands-on 3:
+-----------
+Run
+hostname > host.txt
+
+Check
+cat host.txt
+
+Append
+echo Training >> host.txt
+
+Check again.
+
+Module 4 - Pipes
+A pipe connects one command's output directly to another command's input.
+
+Symbol
+|
+
+Example
+ls | wc -l
+
+Meaning
+List files
+↓
+Count them
+
+Output
+5
+
+Module 5 - Text Processing Basics:
+----------------------------------
+Linux administrators spend a lot of time reading text files.
+
+Useful commands:
+ . cat
+Display file.
+cat file1.txt
+
+ . head
+Beginning of file.
+head file1.txt
+
+ . tail
+Last lines.
+tail file1.txt
+
+ . grep
+Search text.
+
+Create file
+echo "Linux" > notes.txt
+echo "Windows" >> notes.txt
+echo "Docker" >> notes.txt
+
+Search
+grep Linux notes.txt
+
+Output
+Linux
+
+ . wc
+Count.
+wc notes.txt
+
+Shows
+- lines
+- words
+- characters
+
+Hands-on 4:
+-----------
+Create
+vi notes.txt
+
+Write:
+Linux
+Docker
+Kubernetes
+AWS
+Linux
+
+Save.
+
+Run
+cat notes.txt
+grep Linux notes.txt
+wc notes.txt
+head notes.txt
+tail notes.txt
+
+Module 6 - Foreground and Background Jobs:
+------------------------------------------
+Normally every command runs in the foreground.
+
+Example
+sleep 20
+
+Terminal becomes busy.
+You cannot type anything.
+
+----------------------------------------------------------------------------
+Background
+
+Add
+&
+
+Example
+sleep 60 &
+
+Now terminal is free.
+
+----------------------------------------------------------------------------
+Check running jobs
+jobs
+
+Bring back
+fg
+
+Stop
+Ctrl + C
+
+ > Hands-on 5:
+--------------
+sleep 30 &
+
+Run
+jobs
+
+Bring back
+fg
+
+Press
+Ctrl + C
+
+Module 7 - Linux Services and Daemons:
+--------------------------------------
+"When you open a website, who is serving the webpage?"
+A program is running continuously in the background.
+That program is called a Service.
+
+A Daemon is simply a background process that performs continuous work without user interaction. In Linux, many services run as daemons. Their names often end with the letter d:
+- sshd – Secure Shell daemon
+- httpd – Apache HTTP Server daemon
+- crond – Scheduler daemon
+You normally interact with the service, while the daemon is the background process doing the work.
+
+Module 8 - Systemd and Service Lifecycle:
+-----------------------------------------
+Most modern Linux distributions use systemd as the service manager.
+
+Its job is to:
+- Start services during boot
+- Stop services
+- Restart services
+- Track service status
+- Automatically restart failed services (if configured)
+
+Common commands:
+----------------
+ > Check status
+systemctl status ssh
+
+ > Start
+sudo systemctl start ssh
+
+ > Stop
+sudo systemctl stop ssh
+
+ > Restart
+sudo systemctl restart ssh
+
+ > Enable at boot
+sudo systemctl enable ssh
+
+ > Disable
+sudo systemctl disable ssh
+
+Note: On some distributions (such as Ubuntu), the service may be named ssh. On others, it may be sshd. You can verify the correct name using:
+systemctl list-units --type=service
+
+Hands-on 6:
+-----------
+ > Check SSH service
+systemctl status ssh
+
+ > Restart it
+sudo systemctl restart ssh
+
+ > Check status again
+systemctl status ssh
+
+Explain that restarting SSH does not reboot the machine—it only restarts the SSH service.
+
+Module 9 - Package Management:
+------------------------------
+Applications don't magically appear on Linux.
+They are installed using a package manager.
+
+For Ubuntu:
+apt
+
+Common commands:
+----------------
+ > Update package information
+sudo apt update
+
+ > Upgrade installed packages
+sudo apt upgrade
+
+ > Install a package
+sudo apt install tree
+
+ > Remove a package
+sudo apt remove tree
+
+ > Search for a package
+apt search tree
+
+ > Verify installation
+tree
+
+Hands-on 7:
+-----------
+ > Install Tree
+sudo apt update
+sudo apt install tree
+
+ > Run
+tree
+
+ > Remove it
+sudo apt remove tree
+
+Module 10 - Linux Logging Architecture:
+---------------------------------------
+Every important event in Linux is recorded in logs.
+Logs help administrators troubleshoot issues.
+On many modern distributions using systemd, logs are stored in the systemd journal, while many applications also write files under:
+/var/log
+
+Common examples:
+/var/log/syslog
+
+General system messages (Ubuntu)
+/var/log/auth.log
+
+Authentication and SSH logs (Ubuntu)
+/var/log/dpkg.log
+
+You can also view journal logs with:
+journalctl
+
+Useful commands:
+----------------
+ > View entire journal
+journalctl
+
+ > Recent log entries
+journalctl -n 20
+
+ > Logs for a service
+journalctl -u ssh
+
+ > View a traditional log file
+tail /var/log/syslog
+
+Hands-on 8:
+-----------
+View the last 20 journal entries:
+journalctl -n 20
+
+Check SSH-related logs:
+journalctl -u ssh
+
+View the latest system log entries (Ubuntu):
+tail /var/log/syslog
+
+Module 11 - Disk, CPU and Memory Monitoring:
+--------------------------------------------
+A Linux administrator constantly checks resource usage.
+
+ > Disk Space
+df -h
+
+- df = disk free
+- -h = human-readable units (KB, MB, GB)
+
+ > Directory Size
+du -sh .
+
+- du = disk usage
+- -s = summary
+- -h = human-readable
+Shows the size of the current directory.
+
+ > Memory Usage
+free -h
+
+Displays:
+- Total RAM
+- Used RAM
+- Free RAM
+- Available RAM
+- Swap
+
+ > CPU and Process Monitoring
+Interactive view
+top
+
+Shows:
+- CPU usage
+- Memory usage
+- Running processes
+- System load
+Press q to quit.
+
+If installed, htop provides a more user-friendly interface.
+
+ > Running Processes
+ps -ef
+
+Shows all running processes on the system.
+
+Hands-on 9:
+-----------
+Run:
+df -h
+Observe available disk space.
+
+Run:
+free -h
+Observe total and available memory.
+
+Run:
+top
+Watch CPU and memory usage update in real time.
+
+Press:
+q
+
+Run:
+ps -ef
+Identify the systemd process (typically PID 1) and discuss why it is significant.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
